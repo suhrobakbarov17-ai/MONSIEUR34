@@ -10,22 +10,22 @@ function toast(message){ const el=$("#toast"); el.textContent=message; el.classL
 function renderProducts(){
   const term=$("#searchInput").value.trim().toLowerCase();
   const visible=products.filter(p=>(activeFilter==="all"||p.category===activeFilter)&&(p.name.toLowerCase().includes(term)||p.categoryLabel.toLowerCase().includes(term)));
-  $("#catalogCount").textContent=`ПОКАЗАНО ${visible.length} ИЗ ${products.length} ТОВАРОВ`;
+  $("#catalogCount").textContent=`ПОКАЗАНО ${visible.length} ИЗ ${products.length} ПОЗИЦИЙ`;
   $("#productGrid").innerHTML=visible.map(p=>`
     <article class="product-card">
       <div class="product-image" style="--glow:${p.glow}">
         <span class="product-tag">${p.tag}</span>
         <img src="${p.image}" alt="${p.name}" loading="lazy">
-        <button class="quick-add" data-add="${p.id}" aria-label="Добавить товар ${p.name} в корзину">+</button>
+        <button class="quick-add" data-add="${p.id}" aria-label="Добавить ${p.name} в список">+</button>
       </div>
       <div class="product-meta"><div><div class="product-name">${p.name}</div><div class="product-category">${p.categoryLabel}</div></div><div class="product-price">${money(p)}</div></div>
     </article>`).join("") || '<p class="empty-cart">ПО ЭТОМУ ЗАПРОСУ НИЧЕГО НЕ НАЙДЕНО.</p>';
 }
-function addToCart(id){const item=cart.find(x=>x.id===id);if(item)item.qty++;else cart.push({id,qty:1});saveCart();toast("ТОВАР ДОБАВЛЕН В КОРЗИНУ");}
+function addToCart(id){const item=cart.find(x=>x.id===id);if(item)item.qty++;else cart.push({id,qty:1});saveCart();toast("ДОБАВЛЕНО В СПИСОК");}
 function updateCart(){
   const count=cart.reduce((s,x)=>s+x.qty,0);
   $("#cartCount").textContent=count;$("#drawerCount").textContent=`(${count})`;$("#cartTotal").textContent=count?"Уточняется в Telegram":"0 сум";
-  if(!cart.length){$("#cartItems").innerHTML='<div class="empty-cart">ТВОЯ КОРЗИНА ПОКА ПУСТА.<br><span>Добавь понравившиеся товары.</span></div>';return;}
+  if(!cart.length){$("#cartItems").innerHTML='<div class="empty-cart">ТВОЙ СПИСОК ПОКА ПУСТ.<br><span>Добавь понравившиеся товары.</span></div>';return;}
   $("#cartItems").innerHTML=cart.map(x=>{const p=products.find(p=>p.id===x.id);return `<div class="cart-row"><img src="${p.image}" alt=""><div><h3>${p.name}</h3><p>${money(p)}</p><div class="qty"><button data-qty="${p.id}" data-step="-1">−</button><span>${x.qty}</span><button data-qty="${p.id}" data-step="1">+</button></div></div><button class="remove-item" data-remove="${p.id}" aria-label="Удалить">✕</button></div>`}).join("");
 }
 function openCart(){ $("#cartDrawer").classList.add("open");$("#overlay").classList.add("show");document.body.classList.add("lock"); }
@@ -40,10 +40,10 @@ $("#filters").addEventListener("click",e=>{const b=e.target.closest("[data-filte
 $("#searchInput").addEventListener("input",renderProducts);
 $("#cartOpen").addEventListener("click",openCart);$("#cartClose").addEventListener("click",closeCart);$("#overlay").addEventListener("click",closeCart);
 $("#checkoutOpen").addEventListener("click",async()=>{
- if(!cart.length){toast("СНАЧАЛА ДОБАВЬ ТОВАР В КОРЗИНУ");return;}
+ if(!cart.length){toast("СНАЧАЛА ДОБАВЬ ТОВАР");return;}
  const lines=cart.map(x=>{const p=products.find(p=>p.id===x.id);return `${p.name} — ${money(p)} — ${x.qty} шт.`;}).join("\n");
- const message=`Здравствуйте! Хочу заказать товары из магазина MONSIEUR:\n${lines}\n\nПодскажите, пожалуйста, есть ли товары в наличии и какие условия доставки.`;
- try{await navigator.clipboard.writeText(message);toast("ЗАКАЗ СКОПИРОВАН — ВСТАВЬ ЕГО В TELEGRAM");}catch(e){toast("ОТКРОЙ TELEGRAM И ОТПРАВЬ СПИСОК ТОВАРОВ");}
+ const message=`Здравствуйте! Хочу заказать товары MONSIEUR:\n${lines}\n\nПодскажите, пожалуйста, наличие и условия доставки.`;
+ try{await navigator.clipboard.writeText(message);toast("СПИСОК СКОПИРОВАН — ВСТАВЬ ЕГО В TELEGRAM");}catch(e){toast("ОТКРОЙ TELEGRAM И УКАЖИ НОМЕРА ТОВАРОВ");}
  window.open("https://t.me/monsieurstyle","_blank","noopener");
 });
 $("#menuToggle").addEventListener("click",()=>$(".nav").classList.toggle("show"));
